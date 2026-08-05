@@ -1,11 +1,12 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "react-router-dom";
 import { queryClient } from "./api/fetch/queryClient";
-import CarsList from "./features/cars/components/CarsList";
+import { router } from "./router/Routes";
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CarsList />
+      <RouterProvider router={router} />
     </QueryClientProvider>
   );
 }
