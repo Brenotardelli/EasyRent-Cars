@@ -16,7 +16,7 @@ export default function CarsList() {
         {data?.map((car) => (
           <li key={car.id}>
             <p>{car.model}</p>
-            <img src={car.imageUrl} alt={car.model} />
+            <img src={car.image} alt={car.model} />
           </li>
         ))}
       </ul>

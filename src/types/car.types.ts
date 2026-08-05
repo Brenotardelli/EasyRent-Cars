@@ -3,6 +3,6 @@ export type Car = {
   model: string;
   isAvailable: boolean;
   price: number;
-  imageUrl: string;
+  image: string;
   category: "Hatch" | "SUV" | "Minivan";
 };
