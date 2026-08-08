@@ -1,4 +1,5 @@
-export type CarCategory = "Hatch" | "SUV" | "Minivan";
+export const carCategories = ["Hatch", "SUV", "Minivan"] as const;
+export type CarCategory = (typeof carCategories)[number];
 
 export type Car = {
   id: string;
