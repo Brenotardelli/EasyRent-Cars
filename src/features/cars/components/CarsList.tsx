@@ -1,4 +1,5 @@
 import { useFilteredCars } from "../hooks/useFilteredCars";
+import CarCard from "./CarCard";
 import CategoryFilter from "./CategoryFilter";
 
 export default function CarsList() {
@@ -17,10 +18,7 @@ export default function CarsList() {
       {filteredCars.length === 0 && <p>No cars found for the selected category.</p>}
       <ul>
         {filteredCars.map((car) => (
-          <li key={car.id}>
-            <p>{car.model}</p>
-            <img src={car.image} alt={car.model} />
-          </li>
+          <CarCard key={car.id} car={car} />
         ))}
       </ul>
     </div>
