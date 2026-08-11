@@ -15,12 +15,14 @@ export default function CarsList() {
     <div>
       <CategoryFilter />
       <h1>Cars</h1>
-      {filteredCars.length === 0 && <p>No cars found for the selected category.</p>}
-      <ul>
-        {filteredCars.map((car) => (
-          <CarCard key={car.id} car={car} />
-        ))}
-      </ul>
+      <div>
+        {filteredCars.length === 0 && <p>No cars found for the selected category.</p>}
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {filteredCars.map((car) => (
+            <CarCard key={car.id} car={car} />
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
