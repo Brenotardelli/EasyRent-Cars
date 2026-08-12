@@ -10,7 +10,6 @@ export const cars: Car[] = [
   {
     id: "01",
     model: "Volkswagen Golf",
-    isAvailable: true,
     price: 45,
     image: volksGolfImage,
     category: "Hatch",
@@ -18,7 +17,6 @@ export const cars: Car[] = [
   {
     id: "02",
     model: "Ford Focus",
-    isAvailable: false,
     price: 40,
     image: fordFocusImage,
     category: "Hatch",
@@ -26,7 +24,6 @@ export const cars: Car[] = [
   {
     id: "03",
     model: "Toyota RAV4",
-    isAvailable: true,
     price: 85,
     image: toyotaRAV4Image,
     category: "SUV",
@@ -34,7 +31,6 @@ export const cars: Car[] = [
   {
     id: "04",
     model: "Jeep Compass",
-    isAvailable: false,
     price: 75,
     image: jeepCompassImage,
     category: "SUV",
@@ -42,7 +38,6 @@ export const cars: Car[] = [
   {
     id: "05",
     model: "Chrysler Pacifica",
-    isAvailable: true,
     price: 110,
     image: chryslerPacificaImage,
     category: "Minivan",
@@ -50,7 +45,6 @@ export const cars: Car[] = [
   {
     id: "06",
     model: "Honda Odyssey",
-    isAvailable: false,
     price: 95,
     image: hondaOdysseyImage,
     category: "Minivan",

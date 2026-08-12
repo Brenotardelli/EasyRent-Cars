@@ -12,7 +12,6 @@ export default function CarCard({ car }: CarCardProps) {
       <p>{car.model}</p>
       <p>{car.category}</p>
       <p>{formatPrice(car.price)}</p>
-      <p>{car.isAvailable ? "Available" : "Unavailable"}</p>
     </li>
   );
 }
