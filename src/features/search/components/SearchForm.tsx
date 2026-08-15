@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useSearchParams } from "react-router";
+import { createSearchParams, useNavigate, useSearchParams } from "react-router";
 import imageBg from "../../../assets/cars/image-bg.png";
 import { searchSchema, type SearchValues } from "../schemas/searchSchema";
-
 export default function SearchForm() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const {
     register,
@@ -20,10 +20,7 @@ export default function SearchForm() {
   });
 
   function onSubmit(data: SearchValues) {
-    setSearchParams({
-      checkIn: data.checkIn,
-      checkOut: data.checkOut,
-    });
+    navigate(`/cars?${createSearchParams(data)}`);
   }
 
   return (
