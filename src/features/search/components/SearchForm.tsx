@@ -1,15 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { format, isAfter, parseISO } from "date-fns";
+import { useEffect, useRef, useState } from "react";
+import type { DateRange } from "react-day-picker";
+import { useForm, useWatch } from "react-hook-form";
 import { createSearchParams, useNavigate, useSearchParams } from "react-router";
 import imageBg from "../../../assets/cars/image-bg.png";
 import { searchSchema, type SearchValues } from "../schemas/searchSchema";
+import DateRangePicker from "./DateRangePicker";
+
 export default function SearchForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [isOpen, setIsOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement | null>(null);
 
   const {
-    register,
     handleSubmit,
+    setValue,
+    control,
+    reset,
     formState: { errors },
   } = useForm<SearchValues>({
     resolver: zodResolver(searchSchema),
@@ -19,12 +28,70 @@ export default function SearchForm() {
     },
   });
 
+  const checkInValue = useWatch({ control, name: "checkIn" });
+  const checkOutValue = useWatch({ control, name: "checkOut" });
+
+  const buttonText =
+    checkInValue && checkOutValue
+      ? `${format(parseISO(checkInValue), "dd/MM/yyyy")} - ${format(parseISO(checkOutValue), "dd/MM/yyyy")}`
+      : "Select dates";
+
+  const hasDateRange = Boolean(checkInValue && checkOutValue);
+
+  const range: DateRange | undefined = hasDateRange
+    ? {
+        from: checkInValue ? parseISO(checkInValue) : undefined,
+        to: checkOutValue ? parseISO(checkOutValue) : undefined,
+      }
+    : undefined;
+
+  const errorMessage = errors.checkIn?.message ?? errors.checkOut?.message;
+
+  function handleSelect(nextRange: DateRange | undefined) {
+    const nextCheckIn = nextRange?.from ? format(nextRange.from, "yyyy-MM-dd") : "";
+    const nextCheckOut = nextRange?.to ? format(nextRange.to, "yyyy-MM-dd") : "";
+    const isValidRange = Boolean(nextRange?.from && nextRange?.to && isAfter(nextRange.to, nextRange.from));
+
+    setValue("checkIn", nextCheckIn, { shouldValidate: isValidRange });
+    setValue("checkOut", nextCheckOut, { shouldValidate: isValidRange });
+  }
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      const target = event.target as Node;
+      const clickedInsidePicker = pickerRef.current?.contains(target);
+      const clickedOnButton = (target as HTMLElement).closest("button");
+
+      if (clickedInsidePicker || clickedOnButton) {
+        return;
+      }
+
+      setIsOpen(false);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
   function onSubmit(data: SearchValues) {
     navigate(`/cars?${createSearchParams(data)}`);
   }
 
   return (
-    <section className="relative w-full overflow-hidden mask-b-from-10% mask-b-to-95% h-[60vh]">
+    <section className="relative w-full overflow-hidden h-[60vh]">
       <img
         src={imageBg}
         alt=""
@@ -35,19 +102,24 @@ export default function SearchForm() {
 
       <div className="relative mx-auto max-w-3xl px-4 py-28 sm:px-6 lg:px-8">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-          <div>
-            <label htmlFor="checkIn">check-in</label>
-            <input id="checkIn" type="date" {...register("checkIn")} />
-            {errors.checkIn && <span>{errors.checkIn.message}</span>}
+          <div ref={pickerRef}>
+            <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((prev) => !prev)}>
+              {buttonText}
+            </button>
+
+            {isOpen && <DateRangePicker value={range} onSelect={handleSelect} />}
           </div>
 
-          <div>
-            <label htmlFor="checkOut">check-out</label>
-            <input id="checkOut" type="date" {...register("checkOut")} />
-            {errors.checkOut && <span>{errors.checkOut.message}</span>}
-          </div>
+          {errorMessage && <span>{errorMessage}</span>}
 
-          <button type="submit">Search Cars</button>
+          <div className="flex gap-3">
+            <button type="submit">Search Cars</button>
+            {hasDateRange && (
+              <button type="button" onClick={() => reset({ checkIn: "", checkOut: "" })}>
+                Reset
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </section>
