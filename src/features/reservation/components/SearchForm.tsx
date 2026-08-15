@@ -1,19 +1,29 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useSearchParams } from "react-router";
 import imageBg from "../../../assets/cars/image-bg.png";
 import { searchSchema, type SearchValues } from "../schemas/searchSchema";
 
 export default function SearchForm() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<SearchValues>({
     resolver: zodResolver(searchSchema),
+    defaultValues: {
+      checkIn: searchParams.get("checkIn") ?? "",
+      checkOut: searchParams.get("checkOut") ?? "",
+    },
   });
 
   function onSubmit(data: SearchValues) {
-    console.log(data);
+    setSearchParams({
+      checkIn: data.checkIn,
+      checkOut: data.checkOut,
+    });
   }
 
   return (
