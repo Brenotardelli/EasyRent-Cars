@@ -1,6 +1,21 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import imageBg from "../../../assets/cars/image-bg.png";
+import { searchSchema, type SearchValues } from "../schemas/searchSchema";
 
 export default function SearchForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SearchValues>({
+    resolver: zodResolver(searchSchema),
+  });
+
+  function onSubmit(data: SearchValues) {
+    console.log(data);
+  }
+
   return (
     <section className="relative w-full overflow-hidden mask-b-from-10% mask-b-to-95% h-[60vh]">
       <img
@@ -11,7 +26,23 @@ export default function SearchForm() {
       />
       <div className="absolute inset-0 bg-linear-to-b from-black/70 via-black/40 to-transparent" />
 
-      <div className="relative mx-auto max-w-3xl px-4 py-28 sm:px-6 lg:px-8"></div>
+      <div className="relative mx-auto max-w-3xl px-4 py-28 sm:px-6 lg:px-8">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+          <div>
+            <label htmlFor="checkIn">check-in</label>
+            <input id="checkIn" type="date" {...register("checkIn")} />
+            {errors.checkIn && <span>{errors.checkIn.message}</span>}
+          </div>
+
+          <div>
+            <label htmlFor="checkOut">check-out</label>
+            <input id="checkOut" type="date" {...register("checkOut")} />
+            {errors.checkOut && <span>{errors.checkOut.message}</span>}
+          </div>
+
+          <button type="submit">Search Cars</button>
+        </form>
+      </div>
     </section>
   );
 }
