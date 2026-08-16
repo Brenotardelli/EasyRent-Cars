@@ -32,9 +32,16 @@ export default function SearchForm() {
   const checkOutValue = useWatch({ control, name: "checkOut" });
 
   const buttonText =
-    checkInValue && checkOutValue
-      ? `${format(parseISO(checkInValue), "dd/MM/yyyy")} - ${format(parseISO(checkOutValue), "dd/MM/yyyy")}`
-      : "Select dates";
+    checkInValue && checkOutValue ? (
+      <div className="flex items-center gap-1.5 text-sm">
+        <span className="font-semibold text-gray-400">Check-in:</span>
+        <span className="font-bold text-white">{format(parseISO(checkInValue), "dd/MM/yyyy")}</span>
+        <span className="ml-2 font-semibold text-gray-400">Check-out:</span>
+        <span className="font-bold text-white">{format(parseISO(checkOutValue), "dd/MM/yyyy")}</span>
+      </div>
+    ) : (
+      <span className="text-gray-400">Select dates</span>
+    );
 
   const hasDateRange = Boolean(checkInValue && checkOutValue);
 
@@ -91,7 +98,7 @@ export default function SearchForm() {
   }
 
   return (
-    <section className="relative w-full overflow-hidden h-[60vh]">
+    <section className="relative w-full overflow-hidden h-[70vh]">
       <img
         src={imageBg}
         alt=""

@@ -1,3 +1,6 @@
+import { useParams } from "react-router";
+
 export default function ReservationPage() {
-  return <div>ReservationPage</div>;
+  const { carId } = useParams<{ carId: string }>();
+  return <div>{carId}</div>;
 }
