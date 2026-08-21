@@ -10,6 +10,17 @@ export const handlers = [
     return HttpResponse.json(cars);
   }),
 
+  http.get("/api/reservations/:id", ({ params }) => {
+    const { id } = params;
+    const reservation = reservations.find((item) => item.id === id);
+
+    if (!reservation) {
+      return HttpResponse.json({ error: "Reservation not found" }, { status: 404 });
+    }
+
+    return HttpResponse.json(reservation);
+  }),
+
   http.post("/api/reservations", async ({ request }) => {
     const body = await request.json();
 
