@@ -1,15 +1,18 @@
 import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
-import { useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useCarById } from "../features/cars/hooks/useCarById";
 import CarSummary from "../features/reservation/components/CarSummary";
 import ReservationForm from "../features/reservation/components/ReservationForm";
+import { useCreateReservation } from "../features/reservation/hooks/useCreateReservation";
 import type { ReservationValues } from "../features/reservation/schemas/reservationSchema";
 import { formatPrice } from "../utils/formatPrice";
 
 export default function ReservationPage() {
   const { carId } = useParams<{ carId: string }>();
   const [searchParams] = useSearchParams();
-  const { carById, isLoading, isError } = useCarById(carId);
+  const navigate = useNavigate();
+  const { carById, isLoading, isError: isCarError } = useCarById(carId);
+  const { mutate, isPending, isError: isReservationError } = useCreateReservation();
 
   const checkInParam = searchParams.get("checkIn");
   const checkOutParam = searchParams.get("checkOut");
@@ -28,7 +31,7 @@ export default function ReservationPage() {
   const totalPrice = hasValidDates && carById ? totalDays * carById.price : 0;
 
   function handleReservationSubmit(values: ReservationValues) {
-    if (!carById || !hasValidDates) {
+    if (!carById || !hasValidDates || checkInParam === null || checkOutParam === null) {
       return;
     }
 
@@ -42,14 +45,21 @@ export default function ReservationPage() {
       totalPrice,
     };
 
-    console.log(finalReservation);
+    mutate(finalReservation, {
+      onSuccess: (reservation) => {
+        navigate(`/reservations/${reservation.id}`);
+      },
+      onError: (error) => {
+        console.error("Reservation failed:", error);
+      },
+    });
   }
 
   if (isLoading) {
     return <div>Loading car details...</div>;
   }
 
-  if (isError) {
+  if (isCarError) {
     return <div>We could not load the car details. Please try again.</div>;
   }
 
@@ -81,7 +91,9 @@ export default function ReservationPage() {
           )}
         </div>
 
-        {hasValidDates ? <ReservationForm onSubmit={handleReservationSubmit} /> : null}
+        {hasValidDates ? (
+          <ReservationForm onSubmit={handleReservationSubmit} isPending={isPending} isError={isReservationError} />
+        ) : null}
       </div>
     </div>
   );

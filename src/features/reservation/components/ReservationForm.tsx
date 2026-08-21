@@ -7,9 +7,11 @@ const inputClasses =
 
 type ReservationFormProps = {
   onSubmit: (values: ReservationValues) => void;
+  isPending: boolean;
+  isError: boolean;
 };
 
-export default function ReservationForm({ onSubmit }: ReservationFormProps) {
+export default function ReservationForm({ onSubmit, isPending, isError }: ReservationFormProps) {
   const {
     register,
     handleSubmit,
@@ -82,8 +84,14 @@ export default function ReservationForm({ onSubmit }: ReservationFormProps) {
         )}
       </div>
 
-      <button type="submit" className="rounded-md bg-sky-600 px-4 py-2 font-medium text-white hover:bg-sky-700">
-        Reserve
+      {isError && <p className="text-sm text-red-600">Could not complete the reservation. Please try again.</p>}
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="rounded-md bg-sky-600 px-4 py-2 font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isPending ? "Reserving..." : "Reserve"}
       </button>
     </form>
   );
