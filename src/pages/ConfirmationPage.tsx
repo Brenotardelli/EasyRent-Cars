@@ -23,6 +23,9 @@ export default function ConfirmationPage() {
     <div className="mx-auto max-w-3xl p-6">
       <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
         <h1 className="mb-3 text-3xl font-bold">Reservation confirmed</h1>
+        <p className="mb-4 rounded-md bg-sky-50 p-4 text-lg font-medium text-sky-900">
+          Hello, {reservation.fullName}! Thank you for your reservation.
+        </p>
         <p className="mb-6 text-slate-600">A confirmation email was sent to {reservation.email}.</p>
 
         <div className="space-y-2">
