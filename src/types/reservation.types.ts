@@ -1,5 +1,2 @@
-import { type ReservationPayload } from "../features/reservation/schemas/reservationSchema";
-
-export type Reservation = ReservationPayload & {
-  id: string;
-};
+import type { SearchValues } from "../features/search/schemas/searchSchema";
+export type Reservation = SearchValues & { id: string; carId: string };

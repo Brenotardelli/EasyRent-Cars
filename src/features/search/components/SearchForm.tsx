@@ -1,134 +1,110 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { format, isAfter, parseISO } from "date-fns";
-import { useEffect, useRef, useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { useForm, useWatch } from "react-hook-form";
-import { createSearchParams, useNavigate, useSearchParams } from "react-router";
-import imageBg from "../../../assets/cars/image-bg.png";
-import { searchSchema, type SearchValues } from "../schemas/searchSchema";
-import DateRangePicker from "./DateRangePicker";
+import { CalendarDays, MapPin, Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import Button from "../../../ui/Button";
+import {
+  dateLabel,
+  isoDay,
+  locationName,
+  nextDay,
+  readDates,
+  type SearchValues,
+} from "../schemas/searchSchema";
 
-export default function SearchForm() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [isOpen, setIsOpen] = useState(false);
-  const pickerRef = useRef<HTMLDivElement | null>(null);
-
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<SearchValues>({
-    resolver: zodResolver(searchSchema),
-    defaultValues: {
-      checkIn: searchParams.get("checkIn") ?? "",
-      checkOut: searchParams.get("checkOut") ?? "",
-    },
-  });
-
-  const checkInValue = useWatch({ control, name: "checkIn" });
-  const checkOutValue = useWatch({ control, name: "checkOut" });
-
-  const buttonText =
-    checkInValue && checkOutValue ? (
-      <div className="flex items-center gap-1.5 text-sm">
-        <span className="font-semibold text-gray-400">Check-in:</span>
-        <span className="font-bold text-white">{format(parseISO(checkInValue), "dd/MM/yyyy")}</span>
-        <span className="ml-2 font-semibold text-gray-400">Check-out:</span>
-        <span className="font-bold text-white">{format(parseISO(checkOutValue), "dd/MM/yyyy")}</span>
-      </div>
-    ) : (
-      <span className="text-gray-400">Select dates</span>
-    );
-
-  const hasDateRange = Boolean(checkInValue && checkOutValue);
-
-  const range: DateRange | undefined = hasDateRange
-    ? {
-        from: checkInValue ? parseISO(checkInValue) : undefined,
-        to: checkOutValue ? parseISO(checkOutValue) : undefined,
-      }
-    : undefined;
-
-  const errorMessage = errors.checkIn?.message ?? errors.checkOut?.message;
-
-  function handleSelect(nextRange: DateRange | undefined) {
-    const nextCheckIn = nextRange?.from ? format(nextRange.from, "yyyy-MM-dd") : "";
-    const nextCheckOut = nextRange?.to ? format(nextRange.to, "yyyy-MM-dd") : "";
-    const isValidRange = Boolean(nextRange?.from && nextRange?.to && isAfter(nextRange.to, nextRange.from));
-
-    setValue("checkIn", nextCheckIn, { shouldValidate: isValidRange });
-    setValue("checkOut", nextCheckOut, { shouldValidate: isValidRange });
-  }
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function handlePointerDown(event: MouseEvent) {
-      const target = event.target as Node;
-      const clickedInsidePicker = pickerRef.current?.contains(target);
-      const clickedOnButton = (target as HTMLElement).closest("button");
-
-      if (clickedInsidePicker || clickedOnButton) {
-        return;
-      }
-
-      setIsOpen(false);
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
-  function onSubmit(data: SearchValues) {
-    navigate(`/cars?${createSearchParams(data)}`);
-  }
-
+type DateFieldProps = {
+  label: string;
+  value: string;
+  min: string;
+  max?: string;
+  onChange: (date: string) => void;
+};
+function DateField({
+  label,
+  value,
+  min,
+  max = "9999-12-31",
+  onChange,
+}: DateFieldProps) {
   return (
-    <section className="relative w-full overflow-hidden h-[70vh]">
-      <img
-        src={imageBg}
-        alt=""
-        fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+    <label className="relative flex min-h-14 items-center gap-3 md:border-l md:border-slate-200 md:pl-5 lg:pl-8 focus-within:ring-2 focus-within:ring-blue-500">
+      <CalendarDays className="hidden lg:block text-orange-600" size={22} />
+      <span>
+        <span className="block text-sm text-slate-500">{label}</span>
+        <span className="mt-1 block text-sm lg:text-base font-semibold">
+          {value ? dateLabel(value) : "Select date"}
+        </span>
+      </span>
+      <input
+        type="date"
+        aria-label={label}
+        required
+        value={value}
+        min={min}
+        max={max}
+        onClick={(event) => {
+          if (window.self === window.top) event.currentTarget.showPicker?.();
+        }}
+        onChange={(event) => {
+          const date = event.target.value;
+          if (date.length <= 10 && date <= event.target.max) onChange(date);
+        }}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
-      <div className="absolute inset-0 bg-linear-to-b from-black/70 via-black/40 to-transparent" />
+    </label>
+  );
+}
 
-      <div className="relative mx-auto max-w-3xl px-4 py-28 sm:px-6 lg:px-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-          <div ref={pickerRef}>
-            <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((prev) => !prev)}>
-              {buttonText}
-            </button>
-
-            {isOpen && <DateRangePicker value={range} onSelect={handleSelect} />}
-          </div>
-
-          {errorMessage && <span>{errorMessage}</span>}
-
-          <div className="flex gap-3">
-            <button type="submit">Search Cars</button>
-            {hasDateRange && (
-              <button type="button" onClick={() => reset({ checkIn: "", checkOut: "" })}>
-                Reset
-              </button>
-            )}
-          </div>
-        </form>
+export default function SearchForm({
+  dates,
+  setDates,
+}: {
+  dates: SearchValues;
+  setDates: (dates: SearchValues) => void;
+}) {
+  const navigate = useNavigate();
+  const today = isoDay(new Date());
+  return (
+    <form
+      className="grid grid-cols-2 items-center gap-y-3 rounded-2xl bg-white p-5 text-ink shadow-[0_10px_36px_#10182516] md:grid-cols-[1.25fr_1fr_1fr_auto] lg:p-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const params = new URLSearchParams(dates);
+        if (readDates(params)) navigate("/cars?" + params);
+      }}
+    >
+      <div className="col-span-2 flex items-center gap-3 border-b border-slate-200 pb-4 md:col-span-1 md:border-0 md:pb-0 lg:pl-2">
+        <MapPin className="text-orange-600" size={24} />
+        <div>
+          <p className="text-sm text-slate-500">Pick-up & return</p>
+          <p className="mt-1 text-sm font-semibold lg:text-base">
+            {locationName}
+          </p>
+        </div>
       </div>
-    </section>
+      <DateField
+        label="Pick-up date"
+        max="9999-12-30"
+        value={dates.checkIn}
+        min={today}
+        onChange={(checkIn) =>
+          setDates({
+            checkIn,
+            checkOut:
+              checkIn && checkIn >= dates.checkOut
+                ? nextDay(checkIn)
+                : dates.checkOut,
+          })
+        }
+      />
+      <DateField
+        label="Return date"
+        value={dates.checkOut}
+        min={dates.checkIn ? nextDay(dates.checkIn) : today}
+        onChange={(checkOut) => setDates({ ...dates, checkOut })}
+      />
+      <Button className="col-span-2 md:col-span-1 lg:min-w-48 lg:min-h-16">
+        <Search size={20} />
+        Search cars
+      </Button>
+    </form>
   );
 }

@@ -1,1 +1,47 @@
 @import "tailwindcss";
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+}
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --color-ink: #101825;
+  --color-accent: #ff692e;
+}
+body {
+  @apply bg-[#f6f7f9] text-ink;
+}
+button,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #2276dd;
+  outline-offset: 4px;
+}
+.wrap {
+  width: min(88%, 1160px);
+  margin-inline: auto;
+}
+.panel {
+  @apply rounded-2xl bg-white border border-slate-200 p-5 sm:p-7;
+}
+.title {
+  @apply text-3xl sm:text-4xl tracking-[-.045em] font-bold;
+}
+.action {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-4 text-base font-bold text-ink transition-colors hover:bg-orange-400 disabled:opacity-60;
+}
+@media (max-width: 640px) {
+  .wrap {
+    width: 91%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

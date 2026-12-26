@@ -1,19 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
-import { worker } from "./api/msw/browser.ts";
+import { RouterProvider } from "react-router-dom";
+import { router } from "./router/Routes";
 import "./index.css";
 
-async function enableMocking() {
-  if (import.meta.env.DEV) {
-    await worker.start();
-  }
-}
-
-enableMocking().then(() => {
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+);

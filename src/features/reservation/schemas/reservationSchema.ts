@@ -26,15 +26,3 @@ export const reservationSchema = z.object({
 });
 
 export type ReservationValues = z.infer<typeof reservationSchema>;
-
-
-export const reservationPayloadSchema = reservationSchema.extend({
-  carId: z.string().min(1, "Car ID is required"),
-  carModel: z.string().min(1, "Car model is required"),
-  checkIn: z.string().min(1, "Check-in date is required"),
-  checkOut: z.string().min(1, "Check-out date is required"),
-  totalDays: z.number().int().positive("Total days must be greater than 0"),
-  totalPrice: z.number().positive("Total price must be greater than 0"),
-});
-
-export type ReservationPayload = z.infer<typeof reservationPayloadSchema>;

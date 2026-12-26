@@ -1,33 +1,38 @@
-import { parseISO, startOfDay } from "date-fns";
-import { z } from "zod";
+import {
+  addDays,
+  format,
+  isValid,
+  parseISO,
+  differenceInCalendarDays,
+} from "date-fns";
 
-export const searchSchema = z
-  .object({
-    checkIn: z
-      .string()
-      .min(1, "Date must be informed")
-      .refine(
-        (date) => {
-          const parsedDate = parseISO(date);
-          return startOfDay(parsedDate) >= startOfDay(new Date());
-        },
-        {
-          message: "Please insert a valid Check-in date",
-        },
-      ),
-    checkOut: z.string().min(1, "Date must be informed"),
-  })
-  .refine(
-    (data) => {
-      const checkInDate = parseISO(data.checkIn);
-      const checkOutDate = parseISO(data.checkOut);
-
-      return startOfDay(checkOutDate) > startOfDay(checkInDate);
-    },
-    {
-      message: "Check-out date must be after check-in date",
-      path: ["checkOut"],
-    },
-  );
-
-export type SearchValues = z.infer<typeof searchSchema>;
+export type SearchValues = { checkIn: string; checkOut: string };
+export const locationName = "Madrid Barajas Airport";
+export const dateLabel = (date: string) =>
+  format(parseISO(date), "EEE, dd MMM yyyy");
+export const isoDay = (date: Date) => format(date, "yyyy-MM-dd");
+export const nextDay = (date: string) => isoDay(addDays(parseISO(date), 1));
+export const duration = ({ checkIn, checkOut }: SearchValues) =>
+  differenceInCalendarDays(parseISO(checkOut), parseISO(checkIn));
+function validDay(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value));
+}
+export function readDates(
+  params: URLSearchParams,
+  today = isoDay(new Date()),
+): SearchValues | null {
+  const checkIn = params.get("checkIn") ?? "";
+  const checkOut = params.get("checkOut") ?? "";
+  return validDay(checkIn) &&
+    validDay(checkOut) &&
+    checkIn >= today &&
+    checkOut > checkIn
+    ? { checkIn, checkOut }
+    : null;
+}
+export function defaultDates(now = new Date()): SearchValues {
+  return {
+    checkIn: isoDay(addDays(now, 1)),
+    checkOut: isoDay(addDays(now, 4)),
+  };
+}
