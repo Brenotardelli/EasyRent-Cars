@@ -2,7 +2,7 @@
 
 A responsive car rental demo for Madrid Barajas Airport. Compare six vehicles, select a rental period and review the full price before confirming a simulated trip.
 
-![EasyRent home page with Madrid skyline, date search and vehicle cards](docs/preview.jpg)
+[Live demo](https://easyrent-cars.vercel.app)
 
 ## Try a booking
 
